@@ -138,6 +138,12 @@ describe('generator', () => {
       first.svg
     );
   });
+  it('gives M and W the same 100-unit width as A', () => {
+    const { svg } = generateLogo({ text: 'MWA' });
+    assert.match(svg, /translate\(112 52\)" data-letter="W"/);
+    assert.match(svg, /translate\(212 52\)" data-letter="A"/);
+    assert.match(svg, /viewBox="0 0 364 204"/);
+  });
   it('preserves spaces as blank blocks without drawing faces or sides', () => {
     const colors = ['#f00', '#0f0', '#00f'];
     const { svg, lines } = generateLogo({ text: 'd  a ', colors });
