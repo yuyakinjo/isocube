@@ -1,3 +1,21 @@
 [serve.static]
 # Generated and example SVGs are served by scripts/serve-site.ts, not bundled.
 plugins = ["./scripts/external-svg.ts"]
+
+# Formatter settings for `bun fmt` (migrated from .oxfmtrc.json).
+[fmt]
+ignorePatterns = ["test/fixtures/typed/probe.tsx"]
+useTabs = false
+tabWidth = 2
+printWidth = 80
+endOfLine = "lf"
+singleQuote = true
+jsxSingleQuote = false
+quoteProps = "as-needed"
+trailingComma = "es5"
+semi = true
+arrowParens = "always"
+bracketSameLine = false
+bracketSpacing = true
+singleAttributePerLine = false
+sortImports = true

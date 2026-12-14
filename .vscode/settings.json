@@ -1,6 +1,7 @@
 {
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "oxc.oxc-vscode",
+  // フォーマットは `bun fmt`（設定は bunfig.toml の [fmt]）。
+  // oxc 拡張のフォーマッターは bunfig.toml を読まず結果が食い違うため使わない。
+  // Bun の VS Code 拡張がフォーマットに対応したら defaultFormatter に設定する。
   // 保存時にOxlintの安全な修正を適用
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
