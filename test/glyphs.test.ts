@@ -40,7 +40,7 @@ describe('glyph configuration', () => {
       colors: ['#f00'],
       glyphs: draft,
     });
-    assert.match(edited.svg, /viewBox="0 0 254 204"/);
+    assert.match(edited.svg, /viewBox="0 0 284 204"/);
     assert.match(edited.svg, /M0 0L100 0L120 140L0 140Z/);
     assert.match(edited.svg, /M60 35V65 M60 100V140/);
     assert.match(edited.svg, /translate\(132 52\)" data-letter="I"/);

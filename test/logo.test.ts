@@ -55,13 +55,13 @@ describe('generator', () => {
     const svg = (text: string) =>
       generateLogo({ text, colors: ['#FF0000', '#00FF00', '#0000FF'] }).svg;
     assert.equal(fillAt(svg('A\nAB'), 150, 180), '#0000FF');
-    assert.equal(fillAt(svg('I\nA'), 110, 180), '#00FF00');
+    assert.equal(fillAt(svg('1\nA'), 110, 180), '#00FF00');
     assert.equal(fillAt(svg('A\nA'), 70, 180), '#FF0000');
     assert.equal(fillAt(svg('A\nA'), 118, 180), '#FF0000');
     assert.equal(fillAt(svg('A\nA'), 140, 180), '#00FF00');
-    assert.equal(fillAt(svg('AAA\nI\nA'), 110, 320), '#00FF00');
-    assert.equal(fillAt(svg('I\nW'), 110, 180), '#00FF00');
-    assert.equal(fillAt(svg('I\nL'), 90, 280), '#00FF00');
+    assert.equal(fillAt(svg('AAA\n1\nA'), 110, 320), '#00FF00');
+    assert.equal(fillAt(svg('1\nW'), 110, 180), '#00FF00');
+    assert.equal(fillAt(svg('1\nL'), 90, 280), '#00FF00');
   });
   it('fills exposed sides and notch tops in ST / LO with the owning letter color', () => {
     const { svg } = generateLogo({
@@ -138,11 +138,12 @@ describe('generator', () => {
       first.svg
     );
   });
-  it('gives M and W the same 100-unit width as A', () => {
-    const { svg } = generateLogo({ text: 'MWA' });
+  it('gives M, W and I the same 100-unit width as A', () => {
+    const { svg } = generateLogo({ text: 'MWIA' });
     assert.match(svg, /translate\(112 52\)" data-letter="W"/);
-    assert.match(svg, /translate\(212 52\)" data-letter="A"/);
-    assert.match(svg, /viewBox="0 0 364 204"/);
+    assert.match(svg, /translate\(212 52\)" data-letter="I"/);
+    assert.match(svg, /translate\(312 52\)" data-letter="A"/);
+    assert.match(svg, /viewBox="0 0 464 204"/);
   });
   it('preserves spaces as blank blocks without drawing faces or sides', () => {
     const colors = ['#f00', '#0f0', '#00f'];
@@ -195,7 +196,7 @@ describe('generator', () => {
       assert.throws(() => generateLogo({ text: 'A', colors }));
     }
   });
-  it('draws every advertised glyph and leaves I without a central line', () => {
+  it('draws all glyphs and gives I a 70-unit stem with no center line', () => {
     const { svg } = generateLogo({
       text: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
     });
@@ -204,6 +205,8 @@ describe('generator', () => {
     const i = /data-letter="I">(.*?)<\/g>/.exec(svg)?.[1];
     assert.ok(i);
     assert.equal(i.match(/<path/g)?.length, 1);
+    assert.match(i, /L85 45L85 95/);
+    assert.match(i, /L15 95L15 45/);
   });
 });
 
