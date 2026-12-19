@@ -3,12 +3,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 const config = await readFile(new URL('../.oxlintrc.json', import.meta.url));
-const oxlint = fileURLToPath(
-  new URL('../node_modules/.bin/oxlint', import.meta.url)
-);
 
 async function lintSource(file: string, source: string) {
   const directory = await mkdtemp(join(tmpdir(), 'isocube-boundaries-'));
@@ -18,9 +14,11 @@ async function lintSource(file: string, source: string) {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(configPath, config);
     await writeFile(path, source);
-    const result = Bun.spawnSync([oxlint, '--config', configPath, path], {
-      cwd: directory,
-    });
+    // bun lint reads .oxlintrc.json from the working directory.
+    const result = Bun.spawnSync(
+      [process.execPath, 'lint', '--no-script', path],
+      { cwd: directory }
+    );
     return {
       exitCode: result.exitCode,
       output: result.stdout.toString() + result.stderr.toString(),

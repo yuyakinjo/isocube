@@ -38,9 +38,9 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json && tsc -p test/tsconfig.json && tsc -p scripts/tsconfig.json",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "typecheck": "bun check --no-script && bun check --no-script -p web && bun check --no-script -p test && bun check --no-script -p scripts",
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
     "test": "bun run build && bun test",
     "ci": "bun run build && bun test && bun run typecheck && bun run lint && bun fmt --check && bun run build:site",
     "prepack": "bun run build",
@@ -50,10 +50,9 @@
     "dev:editor": "bun scripts/serve-site.ts --editor"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.5.1",
     "animejs": "^5.0.0",
-    "oxlint": "^1.82.0",
     "typescript": "^7.0.2"
   },
   "engines": {
