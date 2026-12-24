@@ -54,7 +54,9 @@ export function generateLogo(options: LogoOptions): {
     );
   }
   const uppercase = options.text.toUpperCase();
-  const text = options.reverse ? [...uppercase].reverse().join('') : uppercase;
+  const text = options.reverse
+    ? Array.from(uppercase).reverse().join('')
+    : uppercase;
   const breaks = options.breakAt ?? [];
   if (text.includes('\n') && breaks.length > 0) {
     throw new Error(
@@ -94,7 +96,10 @@ export function generateLogo(options: LogoOptions): {
       : parseGlyphConfig(options.glyphs);
   const glyph = (letter: string): Glyph => glyphs[letter]!;
   const widths = lines.map((line) =>
-    [...line].reduce((sum, letter) => sum + (glyph(letter).width ?? 100), 0)
+    Array.from(line).reduce(
+      (sum, letter) => sum + (glyph(letter).width ?? 100),
+      0
+    )
   );
   const margin = 12,
     depth = 40,
@@ -109,7 +114,7 @@ export function generateLogo(options: LogoOptions): {
     const rowSides: string[] = [];
     let x = margin;
     const y = margin + depth + row * height;
-    for (const [column, letter] of [...line].entries()) {
+    for (const [column, letter] of Array.from(line).entries()) {
       const spec = glyph(letter);
       const w = spec.width ?? 100;
       const color = colors[colorIndex++]!;

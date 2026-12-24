@@ -27,7 +27,7 @@ const reset = element<HTMLButtonElement>('reset-all');
 let syncNumberFields: (() => void)[] = [];
 const original = () => serializeGlyphConfig(baseline);
 const changedLetters = () =>
-  [...CHARACTERS].filter(
+  Array.from(CHARACTERS).filter(
     (letter) =>
       JSON.stringify(draft[letter]) !== JSON.stringify(baseline[letter])
   );
@@ -35,8 +35,11 @@ const letterName = (letter: string) => (letter === ' ' ? 'Space' : letter);
 
 function showError(cause?: unknown) {
   error.hidden = cause === undefined;
-  error.textContent =
-    cause instanceof Error ? cause.message : String(cause ?? '');
+  error.textContent = error.hidden
+    ? ''
+    : cause instanceof Error
+      ? cause.message
+      : String(cause);
 }
 
 function renderLogo(id: string, text: string, glyphs: GlyphConfig) {
@@ -317,25 +320,27 @@ download.addEventListener('click', () => {
   status.textContent =
     'ダウンロードした glyphs.json で src/glyphs.json を置き換えてください。';
 });
+async function importConfig(input: HTMLInputElement) {
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 100_000) throw new Error('設定ファイルが大きすぎます。');
+    draft = parseGlyphConfig(JSON.parse(await file.text()));
+    status.textContent =
+      '設定を読み込みました。保存する前にプレビューを確認してください。';
+    selectLetter(selected);
+  } catch (cause) {
+    showError(cause);
+  }
+  input.value = '';
+}
 element<HTMLInputElement>('import-config').addEventListener(
   'change',
-  async (event) => {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    try {
-      if (file.size > 100_000) throw new Error('設定ファイルが大きすぎます。');
-      draft = parseGlyphConfig(JSON.parse(await file.text()));
-      status.textContent =
-        '設定を読み込みました。保存する前にプレビューを確認してください。';
-      selectLetter(selected);
-    } catch (cause) {
-      showError(cause);
-    }
-    input.value = '';
+  (event) => {
+    void importConfig(event.target as HTMLInputElement);
   }
 );
-save.addEventListener('click', async () => {
+async function saveSource() {
   if (!local || !valid || saving) return;
   saving = true;
   form.inert = true;
@@ -362,6 +367,9 @@ save.addEventListener('click', async () => {
     element<HTMLInputElement>('import-config').disabled = false;
     selectLetter(selected);
   }
+}
+save.addEventListener('click', () => {
+  void saveSource();
 });
 
 window.addEventListener('beforeunload', (event) => {

@@ -35,7 +35,10 @@ export async function glyphRequest(
       const body = await request.text();
       if (body.length > 100_000)
         return new Response('設定ファイルが大きすぎます。', { status: 413 });
-      const input = JSON.parse(body);
+      const input = JSON.parse(body) as {
+        baseline?: unknown;
+        glyphs?: unknown;
+      };
       next = serializeGlyphConfig(parseGlyphConfig(input.glyphs));
       baseline = input.baseline;
     } catch {

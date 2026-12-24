@@ -22,8 +22,7 @@ sortImports = true
 
 # Linter settings for `bun lint` (migrated from .oxlintrc.json).
 [lint]
-# The correctness category would otherwise also enable rules that need types.
-typeAware = false
+typeAware = true
 
 [lint.categories]
 correctness = "error"
@@ -31,6 +30,13 @@ correctness = "error"
 [lint.rules]
 "@typescript-eslint/no-explicit-any" = "warn"
 "@typescript-eslint/no-non-null-assertion" = "off"
+# The node:test runner tracks the promises that describe() and it() return.
+"@typescript-eslint/no-floating-promises" = [
+  "error",
+  { allowForKnownSafeCalls = [
+    { from = "package", package = "node:test", name = ["describe", "it"] },
+  ] },
+]
 
 # Dependency boundaries: src/ may only import its own modules. These use regex
 # because a negated group such as "!./**" does not re-allow relative imports here.
