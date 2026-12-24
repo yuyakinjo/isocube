@@ -10,7 +10,9 @@ if (import.meta.main) {
   const version = calver();
   if (process.argv.includes('--write')) {
     const path = new URL('../package.json', import.meta.url);
-    const manifest = JSON.parse(readFileSync(path, 'utf8'));
+    const manifest = JSON.parse(readFileSync(path, 'utf8')) as {
+      version: string;
+    };
     manifest.version = version;
     writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
   }
