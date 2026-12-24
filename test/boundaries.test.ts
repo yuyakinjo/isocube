@@ -4,19 +4,20 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
-const config = await readFile(new URL('../.oxlintrc.json', import.meta.url));
+const config = await readFile(new URL('../bunfig.toml', import.meta.url));
 
 async function lintSource(file: string, source: string) {
   const directory = await mkdtemp(join(tmpdir(), 'isocube-boundaries-'));
   try {
     const path = join(directory, file);
-    const configPath = join(directory, '.oxlintrc.json');
+    const configPath = join(directory, 'bunfig.toml');
     await mkdir(dirname(path), { recursive: true });
     await writeFile(configPath, config);
     await writeFile(path, source);
-    // bun lint reads .oxlintrc.json from the working directory.
+    // bun lint reads bunfig.toml from the working directory. Pass a relative path:
+    // on macOS tmpdir() is a symlink, and overrides do not match through it.
     const result = Bun.spawnSync(
-      [process.execPath, 'lint', '--no-script', path],
+      [process.execPath, 'lint', '--no-script', file],
       { cwd: directory }
     );
     return {
@@ -61,7 +62,7 @@ describe('SVG dependency boundaries', () => {
     ]) {
       const result = await lintSource('src/cli.ts', source);
       assert.notEqual(result.exitCode, 0, source);
-      assert.match(result.output, /no-restricted-imports/, source);
+      assert.match(result.output, /no-restricted-(imports|syntax)/, source);
     }
   });
 
