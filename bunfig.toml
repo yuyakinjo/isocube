@@ -19,3 +19,53 @@ bracketSameLine = false
 bracketSpacing = true
 singleAttributePerLine = false
 sortImports = true
+
+# Linter settings for `bun lint` (migrated from .oxlintrc.json).
+[lint]
+# The correctness category would otherwise also enable rules that need types.
+typeAware = false
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "warn"
+"@typescript-eslint/no-non-null-assertion" = "off"
+
+# Dependency boundaries: src/ may only import its own modules. These use regex
+# because a negated group such as "!./**" does not re-allow relative imports here.
+# no-restricted-imports skips import("..."), so no-restricted-syntax covers it
+# (\x2F is "/", which cannot appear in a selector regex).
+[[lint.overrides]]
+files = ["src/**/*.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-require-imports" = "error"
+"no-restricted-imports" = [
+  "error",
+  { patterns = [
+    { regex = '(^|/)\.\.(/|$)|\\', message = "Keep SVG generation dependencies inside src; parent-directory imports are not allowed." },
+    { regex = '^(?!\./)', message = "SVG generation must only import local source modules; web, editor, scripts and external packages are not allowed." },
+  ] },
+]
+"no-restricted-syntax" = [
+  "error",
+  { selector = 'ImportExpression[source.value=/(^|\x2F)\.\.(\x2F|$)|\\|^(?!\.\x2F)/]', message = "SVG generation must only import local source modules, including dynamic imports." },
+]
+
+# The CLI may additionally use its approved Node built-ins.
+[[lint.overrides]]
+files = ["src/cli.ts"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { patterns = [
+    { regex = '(^|/)\.\.(/|$)|\\', message = "Keep CLI dependencies inside src; parent-directory imports are not allowed." },
+    { regex = '^(?!\./|node:(fs/promises|path|util)$)', message = "The CLI may only import local source modules and its approved Node built-ins; web, editor, scripts and external packages are not allowed." },
+  ] },
+]
+"no-restricted-syntax" = [
+  "error",
+  { selector = 'ImportExpression[source.value=/(^|\x2F)\.\.(\x2F|$)|\\|^(?!\.\x2F|node:(fs\x2Fpromises|path|util)$)/]', message = "The CLI may only import local source modules and its approved Node built-ins, including dynamic imports." },
+]

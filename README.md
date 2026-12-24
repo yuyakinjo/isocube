@@ -115,7 +115,7 @@ const { svg } = generateLogo({ text: 'SAMPLE', glyphs, colors: ['#2D00F7'] });
 
 ## Dependency boundaries
 
-`src/` contains only the SVG generator and CLI. Oxlint rejects imports of
+`src/` contains only the SVG generator and CLI. `bun lint` rejects imports of
 external packages and parent-directory modules from this directory, including
 type-only imports, re-exports, and literal dynamic imports. Computed dynamic
 imports such as `import(variable)` are not checked. Use `./` imports for source modules; nested
